@@ -1,9 +1,16 @@
 FROM node:18-slim AS build
 WORKDIR /app
-COPY package.json package.json
+
+# Copiar archivos de dependencias primero para aprovechar cache de Docker
+COPY package*.json ./
+
+# Usar npm ci si existe package-lock.json, si no cae back a npm install
+RUN if [ -f package-lock.json ]; then npm ci --silent; else npm install --silent; fi
+
+# Copiar el resto del código y construir
 COPY public ./public
 COPY src ./src
-RUN node -v && npm -v && npm install --production=false && npm run build
+RUN npm run build
 
 FROM node:18-slim
 WORKDIR /app

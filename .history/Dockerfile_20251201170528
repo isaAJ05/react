@@ -1,0 +1,27 @@
+FROM node:18-slim AS build
+WORKDIR /app
+
+# Copia solo package.json y package-lock.json (si existe) para aprovechar cache
+COPY package*.json ./
+
+# Instalación reproducible
+RUN npm ci
+
+# Ahora copia el resto del código y construye
+COPY . .
+RUN npm run build
+
+FROM node:18-slim
+WORKDIR /app
+
+# Opción A: usar serve (como ahora)
+RUN npm install -g serve@14.1.2
+COPY --from=build /app/build ./build
+EXPOSE 80
+CMD ["serve", "-s", "build", "-l", "80"]
+
+# Opción B (alternativa, más ligera): usar nginx para servir build (recomendada para producción)
+# FROM nginx:stable-alpine
+# COPY --from=build /app/build /usr/share/nginx/html
+# EXPOSE 80
+# CMD ["nginx", "-g", "daemon off;"]
