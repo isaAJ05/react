@@ -1,11 +1,11 @@
-FROM node:18-alpine AS build
+FROM node:18-slim AS build
 WORKDIR /app
 COPY package.json package.json
 COPY public ./public
 COPY src ./src
-RUN npm install --production=false && npm run build
+RUN node -v && npm -v && npm install --production=false && npm run build
 
-FROM node:18-alpine
+FROM node:18-slim
 WORKDIR /app
 RUN npm install -g serve@14.1.2
 COPY --from=build /app/build ./build
